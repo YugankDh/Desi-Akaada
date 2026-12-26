@@ -7,7 +7,7 @@ This repository contains everything you need to run the game yourself:
 | Part | Where | Host it on |
 |---|---|---|
 | Playable game (browser client) | repo root `index.html` + `src/` | **GitHub Pages** (static, free) |
-| Multiplayer server (runs all physics) | `server/` | **Oracle Cloud Always Free VPS** (permanent, 24/7; see `deploy/oracle/`) |
+| Multiplayer server (runs all physics) | `server/` | **Render Free** (no credit card; see `deploy/render/`) |
 
 **No player's phone or laptop runs the simulation.** Every online player sends inputs to the dedicated server; the server steps Rapier physics at 60 ticks/sec and broadcasts snapshots at 30/sec. A weak phone only renders its own view.
 
@@ -42,31 +42,25 @@ https://YOURNAME.github.io/desiakhaada/
 
 Bots mode works immediately at this URL.
 
-### 3. Deploy the permanent multiplayer server (Oracle Cloud Always Free)
+### 3. Deploy the free multiplayer server (Render — no credit card)
 
-Full step-by-step guide: **`deploy/oracle/README-ORACLE.md`**. In short:
+Full step-by-step guide: **`deploy/render/README-RENDER.md`**. In short:
 
-1. Create an **Always Free** VM (Ubuntu, ARM64 Ampere) in the region nearest your players (Mumbai/Singapore), reserve its public IP, and allow TCP **22/80/443** in the security list.
-2. Point a free domain at it (e.g. a DuckDNS subdomain, or your own domain via Cloudflare DNS) — Caddy needs it for automatic HTTPS (`wss://`).
-3. SSH in, clone this repo, and run the automated setup:
+1. Sign up at [render.com](https://render.com) with GitHub or email — **the Free plan needs no credit card** (don't add a payment method; without one, Render suspends instead of billing if free limits are ever hit).
+2. **New → Blueprint**, connect this repo (the included `render.yaml` configures everything: Node, root directory `server`, Singapore region, free plan, health check). When prompted, set `ALLOWED_ORIGINS` to your GitHub Pages origin, e.g. `https://YOURNAME.github.io`.
+3. Wait for the first deploy (~a few minutes). Your server URL looks like `https://desiakhaada-server.onrender.com` (exact name from Render), and `https://YOUR-SERVICE.onrender.com/health` should return `{"ok":true,...}` — give it up to a minute the first time.
 
-```bash
-git clone https://github.com/YOURNAME/desiakhaada.git ~/desiakhaada
-cd ~/desiakhaada
-sudo DOMAIN=desiakhaada.duckdns.org ALLOWED_ORIGINS=https://YOURNAME.github.io bash deploy/oracle/setup.sh
-```
+Sleep note: a free service spins down after 15 minutes without traffic and wakes in ~1 minute on the next connection — the game retries automatically, so the first player just waits briefly. An optional GitHub Actions workflow (`ping-server.yml`) can ping the server every 10 minutes to keep it awake 24/7 within the free hours; see the Render guide.
 
-This installs Node 22 + Caddy, a systemd service (auto-restart/boot), HTTPS reverse proxy, and the firewall. Verify with `https://YOUR-DOMAIN/health` → `{"ok":true,...}`. There is **no sleeping and no per-message cost** — it runs permanently.
+### 4. Point the game at your Render server
 
-### 4. Point the game at your Oracle server
-
-Edit **`src/config.js`** and set the production URL to your Oracle domain:
+Edit **`src/config.js`** and set the production URL to your Render service host:
 
 ```js
-export const SERVER_URL = override || (isLocal ? 'ws://localhost:8787' : 'wss://desiakhaada.duckdns.org');
+export const SERVER_URL = override || (isLocal ? 'ws://localhost:8787' : 'wss://desiakhaada-server.onrender.com');
 ```
 
-Replace `desiakhaada.duckdns.org` with your domain from step 3. Commit and push — GitHub Pages redeploys automatically.
+Replace `desiakhaada-server.onrender.com` with your exact service host from step 3. Commit and push — GitHub Pages redeploys automatically.
 
 > Tip: you can test any server without editing code by opening the game with
 > `?server=wss://your-server-host` appended to the URL.
@@ -75,9 +69,13 @@ Replace `desiakhaada.duckdns.org` with your domain from step 3. Commit and push 
 
 Open the GitHub Pages URL on two devices, choose **Create Room** on one (pick fighter, share the 6-character code), **Join Room** with the code on the other, both press **Ready**, lobby host presses **Start Match**. Empty slots can be filled with bots (checkbox in the lobby).
 
-### Updating the Oracle server later
+### Updating the server later
 
-SSH into the VM and run `sudo bash /opt/desiakhaada/repo/deploy/oracle/update.sh` (pulls latest GitHub code, reinstalls deps, restarts the service). Logs: `journalctl -u desiakhaada -f`.
+Just push to GitHub — Render redeploys the server automatically on every push. (Manual redeploy: Render dashboard → service → **Manual Deploy → Deploy latest commit**. Logs live in the same dashboard.)
+
+### Optional: permanent 24/7 VM (Oracle)
+
+If you ever have a card for verification and want a server that never sleeps, `deploy/oracle/` contains a complete Oracle Cloud Always Free VM setup (Node + Caddy + systemd). It is **not required** — the Render free setup above is the default path. See `deploy/oracle/README-ORACLE.md`.
 
 ### Android APK later (optional)
 

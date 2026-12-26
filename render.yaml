@@ -1,0 +1,19 @@
+# Render Blueprint — creates the free multiplayer server from this repo.
+# No credit card is needed for the Free plan (do NOT add a payment method;
+# without one Render simply suspends instead of billing if free limits are hit).
+# Full guide: deploy/render/README-RENDER.md
+services:
+  - type: web
+    name: desiakhaada-server
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: server
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ALLOWED_ORIGINS
+        sync: false   # you enter your GitHub Pages origin, e.g. https://YOURNAME.github.io

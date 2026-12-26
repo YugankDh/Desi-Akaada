@@ -2,6 +2,8 @@
 
 This runs the multiplayer server (`server/`) on an **Oracle Cloud Always Free** VM, 24/7, with no sleeping and no per-message fees. The playable game itself is served by **GitHub Pages** (static files). Players' phones/laptops only render — the VM simulates every match.
 
+> **Optional route.** Oracle signup normally asks for card verification. If you don't have a card, use the Render guide instead — `../render/README-RENDER.md` (free, no card, wakes in ~1 minute after idle). Keep this Oracle setup for later if you ever want a permanent no-sleep VM and can verify a card.
+
 ```text
 Phones/browsers ──HTTPS──▶ GitHub Pages (game files)
 Phones/browsers ──wss://──▶ Oracle VM ──Caddy (HTTPS)──▶ Node server (Rapier sim, rooms)

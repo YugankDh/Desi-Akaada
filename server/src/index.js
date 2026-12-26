@@ -7,10 +7,11 @@
  * - Clients send lobby JSON + packed binary inputs (6 bytes, see the shared
  *   snapshotCodec). The server stamps each input with the sender's seat,
  *   steps the match, and broadcasts binary snapshots (30 Hz) + combat events.
- * - HTTP: GET /health only (health check for the Oracle VM / Caddy).
+ * - HTTP: GET /health only (health check / wake-up ping for the host).
  *
  * Environment:
- *   PORT              listen port (8787 in the Oracle setup; see deploy/oracle/)
+ *   PORT              listen port (host sets this — Render does automatically;
+ *                     8787 locally and in the optional Oracle setup)
  *   ALLOWED_ORIGINS   comma-separated browser origins allowed to connect
  *                     (default: localhost + *.github.io). Set this to your
  *                     GitHub Pages origin in production.

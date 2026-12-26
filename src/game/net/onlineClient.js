@@ -184,24 +184,32 @@ export function createOnlineClient({ sceneManager, lobbyUi, getArenaId, onEventT
       try { this.socket.send(buf); return true; } catch { return false; }
     },
     async ensureOpen() {
-      this.connect();
-      if (this.socketOpen()) return true;
-      if (!this.socket) {
-        this.connState = 'error';
-        this.error = 'Could not connect to the multiplayer server.';
+      // A free-tier server may be asleep: Render's Free plan spins down
+      // after 15 minutes idle and takes about a minute to wake on the next
+      // connection. Keep retrying for up to ~90s so the first
+      // "Create Room" tap simply waits, then works once the server is up.
+      const deadline = Date.now() + 90000;
+      for (;;) {
+        this.connect();
+        if (this.socketOpen()) return true;
+        const s = this.socket;
+        if (s) {
+          await new Promise((resolve) => {
+            let done = false;
+            const finish = () => { if (!done) { done = true; resolve(); } };
+            s.addEventListener('open', finish, { once: true });
+            s.addEventListener('error', finish, { once: true });
+            s.addEventListener('close', finish, { once: true });
+            setTimeout(finish, 10000);
+          });
+          if (this.socketOpen()) return true;
+        }
+        if (Date.now() >= deadline) break;
+        this.connState = 'connecting';
+        this.error = '';
         this.renderAll();
-        return false;
+        await new Promise((r) => setTimeout(r, 1500));
       }
-      const s = this.socket;
-      await new Promise((resolve) => {
-        let done = false;
-        const finish = () => { if (!done) { done = true; resolve(); } };
-        s.addEventListener('open', finish, { once: true });
-        s.addEventListener('error', finish, { once: true });
-        s.addEventListener('close', finish, { once: true });
-        setTimeout(finish, 8000);
-      });
-      if (this.socketOpen()) return true;
       this.connState = 'error';
       this.error = 'Could not connect to the multiplayer server. Check your connection and try again.';
       this.renderAll();

@@ -56,7 +56,7 @@ This file explains how to change things in your game after deploying it. The imp
 ### Server behaviour (room size, grace periods, limits)
 - `server/src/index.js`: `MAX_ROOMS`, `MAX_MATCHES`, `EMPTY_GRACE_MS`, `ALLOWED_ORIGINS` (env var), message validation.
 - `server/src/matchSim.js`: tick rate, snapshot rate, bot-takeover delay (`TAKEOVER_GRACE_MS`), input staleness (`INPUT_STALE_MS`).
-- After changing server code: commit/push to GitHub, then on the Oracle VM run `sudo bash /opt/desiakhaada/repo/deploy/oracle/update.sh` (or `sudo systemctl restart desiakhaada` for env-only changes).
+- After changing server code: commit/push to GitHub — Render redeploys automatically (or use **Manual Deploy** in the Render dashboard). If you use the optional Oracle VM instead, SSH in and run `sudo bash /opt/desiakhaada/repo/deploy/oracle/update.sh`.
 
 ### Wire protocol (packet formats)
 - Both `snapshotCodec.js` copies together. Changing a byte layout breaks old clients — ship client + server changes together and hard-refresh testers.
@@ -66,12 +66,12 @@ This file explains how to change things in your game after deploying it. The imp
 1. Server change: `cd server && npm start`, client: `python3 -m http.server 5173` from repo root.
 2. Open two windows (normal + private). Create a room in one, join with the code in the other, ready up, start.
 3. Check movement/punch/grab sync, ring-outs, results screen, rematch (lobby host), and what happens when one tab closes mid-match (a bot takes over after ~6 s; the match continues because the server simulates).
-4. Push to GitHub (GitHub Pages redeploys the client), then update the Oracle server with `deploy/oracle/update.sh`. Test the live URLs on your phone on mobile data (different network than the server) before announcing it.
+4. Push to GitHub (GitHub Pages redeploys the client; Render redeploys the server). Test the live URLs on your phone on mobile data (different network than the server) before announcing it. Note: after 15 idle minutes the free server sleeps — the first connection takes ~1 minute to wake it (the game retries automatically), so don't panic at a slow first connect.
 
 ## Common problems
 
 - **"Online unavailable" in game:** server asleep/down, wrong `SERVER_URL`, or `ALLOWED_ORIGINS` doesn't include your Pages origin. Check `https://YOUR-SERVER/health` first.
 - **Page loads old version on phone:** hard-refresh / private window (Pages caching).
 - **Two tabs fight over one seat:** same browser profile shares one session — use a private window for the second player.
-- **Server down after a reboot:** `systemctl status desiakhaada` on the VM; check `journalctl -u desiakhaada` (the service is enabled at boot by setup.sh).
+- **Server seems down:** open `https://YOUR-SERVER/health` in a browser — a sleeping free server takes ~1 minute to wake. Still failing? Check the Render dashboard **Logs** for your service (deploy errors, crashes). (Oracle VM users: `systemctl status desiakhaada`; the service is enabled at boot by setup.sh.)
 - **Black screen / module error after an edit:** open the browser console (F12); usually a bad import path. Remember `src/` files reference each other relatively, and the entry is `src/main.js` loaded by `index.html`.

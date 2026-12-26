@@ -1,0 +1,29 @@
+name: Keep multiplayer server awake (optional)
+
+# Render's Free plan spins a service down after 15 minutes without traffic.
+# This workflow pings the server's /health every 10 minutes so it stays awake:
+# one free service awake 24/7 uses ~720 of the 750 free instance-hours/month.
+# It is OPTIONAL — without it, the server wakes in ~1 minute on first use.
+#
+# Setup: Settings -> Secrets and variables -> Actions -> Variables ->
+# add SERVER_HEALTH_URL = https://YOUR-SERVER.onrender.com/health
+# If the variable is empty this job does nothing.
+# Note: GitHub auto-disables scheduled workflows after 60 days with no repo
+# activity — push any small commit (or run workflow_dispatch) to re-enable.
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping /health
+        run: |
+          URL="${{ vars.SERVER_HEALTH_URL }}"
+          if [ -z "$URL" ]; then
+            echo "SERVER_HEALTH_URL not set — skipping. See deploy/render/README-RENDER.md"
+            exit 0
+          fi
+          curl -fsS --max-time 120 "$URL" || echo "ping failed (server may be waking or down)"
