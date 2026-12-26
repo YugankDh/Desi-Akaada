@@ -1,7 +1,10 @@
 // DesiAkhaada client configuration.
-// Local development talks to the Node server on localhost. The public
-// GitHub Pages build talks to the Render free server below — replace
-// the host with YOUR Render service URL (see deploy/render/README-RENDER.md).
+// Local development talks to the Node multiplayer server on localhost
+// (cd server && npm start). The public GitHub Pages build talks to the
+// Render server below — replace the host with YOUR Render service URL
+// (see deploy/render/README-RENDER.md). Free Render services sleep after
+// 15 idle minutes and wake in ~1 minute on the next connection; the
+// client retries automatically during wake-up.
 // You can also override per-visit with ?server=wss://your-server.example
 const params = new URLSearchParams(location.search);
 const override = params.get('server');

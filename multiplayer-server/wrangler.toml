@@ -1,0 +1,21 @@
+# DesiAkhaada multiplayer Worker — deploy with: npx wrangler deploy
+# Free plan: no credit card required for a Cloudflare account.
+name = "desiakhaada-server"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+# Exact browser origins allowed to open WebSocket connections and read
+# /health. Localhost and *.github.io are always allowed by the Worker;
+# add your GitHub Pages origin here when you deploy (no trailing slash).
+# [vars]
+# ALLOWED_ORIGINS = "https://YOURNAME.github.io"
+
+# One Durable Object instance per room code; SQLite-backed storage.
+[durable_objects]
+bindings = [
+  { name = "ROOMS", class_name = "RoomDO" }
+]
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RoomDO"]

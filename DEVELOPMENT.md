@@ -11,6 +11,11 @@ This file explains how to change things in your game after deploying it. The imp
 3. **One `SERVER_URL`.** Change it only in `src/config.js`, then commit/push (GitHub Pages redeploys). For a one-off test use `?server=wss://...` in the URL.
 4. **After pushing, hard-refresh** (or use a private window) so the phone doesn't keep the old cached build.
 
+## Online backends (two in this repo)
+
+- **Node authoritative server (shipped default):** `server/` simulates whole matches headlessly (Rapier 60 Hz, snapshots 30 Hz); its browser counterpart is `src/game/net/onlineClient.js` + `snapshotCodec.js`. The "two copies of the simulation" rule below applies to that path. Deploy on Render per `deploy/render/README-RENDER.md` (free, no card; sleeps after 15 idle minutes, wakes in ~1 minute) or on the optional Oracle VM in `deploy/oracle/`.
+- **Cloudflare relay (alternative):** the browser client `src/game/net/cloudflareClient.js` simulates your own fighter locally and relays ragdoll transforms at 15 Hz through `multiplayer-server/` (Worker + Durable Object rooms own lobby/rounds/scores). Frame layout/flags must stay in sync between `cloudflareClient.js` (`packStateFrame`/`unpackServerFrame`) and `multiplayer-server/src/room.ts`. Switching backends = the import in `src/main.js` + `SERVER_URL` in `src/config.js` — never mix clients and servers across the two designs. Note its free-tier request cap (~100k/day ≈ two full 5-player matches/day).
+
 ## "I want to change…"
 
 ### Fighter names / colours
