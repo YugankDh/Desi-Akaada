@@ -14,6 +14,14 @@
   padding: 0;
 }
 
+/* The hidden attribute must always hide, even where a section rule sets
+   display:flex (e.g. .menu-panel [data-view]). Browsers' built-in
+   [hidden] rule loses to author display rules, so enforce it here —
+   required for the standalone/GitHub Pages build. */
+[hidden] {
+  display: none !important;
+}
+
 html,
 body,
 #root,
