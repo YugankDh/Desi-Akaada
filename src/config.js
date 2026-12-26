@@ -9,5 +9,5 @@
 const params = new URLSearchParams(location.search);
 const override = params.get('server');
 const isLocal = location.hostname === 'localhost' || location.hostname === '127.0.0.1';
-export const SERVER_URL = override || (isLocal ? 'ws://localhost:8787' : 'wss://desi-akhaada.onrender.com/');
+export const SERVER_URL = override || (isLocal ? 'ws://localhost:8787' : 'wss://desi-akhaada.onrender.com');
 export const GAME_TITLE = 'DesiAkhaada';
