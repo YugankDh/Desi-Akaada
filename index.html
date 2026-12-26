@@ -6,6 +6,14 @@
   <title>DesiAkhaada</title>
   <meta name="description" content="DesiAkhaada — a 5-player ragdoll brawler. Punch, grab, throw and ring out your friends in private online rooms." />
   <link rel="stylesheet" href="./src/index.css" />
+  <style>
+    #bootError {
+      display: none; position: fixed; left: 50%; top: 24px; transform: translateX(-50%);
+      z-index: 9999; max-width: min(92vw, 560px); padding: 14px 18px;
+      background: #fff6e5; color: #231a16; border: 3px solid #d92638; border-radius: 14px;
+      font: 600 15px/1.45 system-ui, sans-serif; white-space: pre-wrap;
+    }
+  </style>
 </head>
 <body>
   <div id="app" class="app-shell"></div>
@@ -18,6 +26,30 @@
       <button id="touchBtn_special" type="button">SPECIAL</button>
     </div>
   </div>
+  <div id="bootError" role="alert"></div>
+  <script>
+    // Boot watchdog: if the game module fails to load or crashes during
+    // startup, show the reason on screen instead of a blank page.
+    (function () {
+      var box = document.getElementById('bootError');
+      function show(msg) {
+        if (!box) return;
+        box.style.display = 'block';
+        box.textContent = 'DesiAkhaada could not start:\n' + msg;
+      }
+      window.addEventListener('error', function (e) {
+        if (window.__brawler) return; // game is up; ignore later errors
+        show((e.message || 'A file failed to load') + (e.filename ? '\n(' + e.filename + ')' : ''));
+      });
+      window.addEventListener('unhandledrejection', function (e) {
+        if (window.__brawler) return;
+        show(String(e.reason && e.reason.message || e.reason || 'Unknown startup error'));
+      });
+      setTimeout(function () {
+        if (!window.__brawler) show('Game files did not finish loading. Check that index.html and the src/ folder were uploaded to the repository root together (side by side), hard-refresh, and try again.');
+      }, 8000);
+    })();
+  </script>
   <script type="module" src="./src/main.js"></script>
 </body>
 </html>

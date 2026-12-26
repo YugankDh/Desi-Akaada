@@ -224,18 +224,25 @@ function applySettings(s, persist = true) {
   sm.applyGraphicsSettings?.(settings);
 }
 
-sceneManager = createSceneManager(canvasCtn, {
-  onReady: (info) => {
-    physicsReady = Boolean(info.physicsReady);
-    if (info.arenaId) arenaId = info.arenaId;
-    if (info.status) fighters = info.status;
-    render();
-  },
-  onStatusUpdate: (status) => { fighters = status; render(); },
-  onCombatEvent: handleCombatEventToast,
-  onFrame: (dt) => onlineClient?.frame?.(dt),
-  onError: (msg) => { errorMsg = msg; render(); },
-});
+try {
+  sceneManager = createSceneManager(canvasCtn, {
+    onReady: (info) => {
+      physicsReady = Boolean(info.physicsReady);
+      if (info.arenaId) arenaId = info.arenaId;
+      if (info.status) fighters = info.status;
+      render();
+    },
+    onStatusUpdate: (status) => { fighters = status; render(); },
+    onCombatEvent: handleCombatEventToast,
+    onFrame: (dt) => onlineClient?.frame?.(dt),
+    onError: (msg) => { errorMsg = msg; render(); },
+  });
+} catch (err) {
+  // Never let a WebGL/physics startup failure blank the whole page:
+  // the menu below must still be created and shown.
+  console.error('Scene manager failed to start:', err);
+  errorMsg = '3D graphics failed to start on this device/browser.';
+}
 
 applySettings(settings);
 render();
