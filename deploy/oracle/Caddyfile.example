@@ -1,0 +1,9 @@
+# Caddy reverse-proxy example for the DesiAkhaada server.
+# setup.sh writes /etc/caddy/Caddyfile in exactly this shape with your domain.
+# Caddy terminates HTTPS and proxies both HTTP (/health) and WebSockets (wss://)
+# to the Node server on localhost:8787. Certificates are automatic (Let's Encrypt)
+# as long as DNS for the domain points at this VM and ports 80/443 are open.
+
+your-domain.example {
+	reverse_proxy 127.0.0.1:8787
+}
